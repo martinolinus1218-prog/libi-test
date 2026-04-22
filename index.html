@@ -1,0 +1,780 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中生词汇量测试</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#64748b',
+                        accent: '#0ea5e9',
+                        light: '#f8fafc',
+                        dark: '#1e293b'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-in': 'slideIn 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50;
+            }
+            .btn-secondary {
+                @apply bg-white text-primary border border-primary px-6 py-2 rounded-lg hover:bg-gray-50 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50;
+            }
+            .input-primary {
+                @apply border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-300;
+            }
+            .option-btn {
+                @apply border border-gray-300 rounded-lg px-4 py-3 text-left hover:bg-gray-50 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+            }
+            .option-btn-selected {
+                @apply border-2 border-primary bg-blue-50;
+            }
+            .option-btn-correct {
+                @apply border-2 border-green-500 bg-green-50;
+            }
+            .option-btn-incorrect {
+                @apply border-2 border-red-500 bg-red-50;
+            }
+            .progress-bar {
+                @apply h-2 bg-gray-200 rounded-full overflow-hidden;
+            }
+            .progress-value {
+                @apply h-full bg-primary transition-all duration-300;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 页面容器 -->
+    <div id="app" class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- 欢迎页面 -->
+        <section id="welcome-page" class="animate-fade-in">
+            <div class="flex flex-col items-center justify-center text-center mb-12">
+                <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/150999d1035547818f6226c0d0c5e643~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=20260421200514DCE6A02DA857670E73EB&amp;rrcfp=f06b921b&amp;x-expires=1779365153&amp;x-signature=FIiSF%2BXN8VKyOLHxnVvLloHfKC4%3D" alt="高中生词汇量测试" class="w-32 h-32 mb-6">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">高中生词汇量测试</h1>
+                <p class="text-gray-600 max-w-md">评估你的高考英语考纲词汇掌握水平，获取个性化的词汇量评分和提升建议</p>
+            </div>
+
+            <!-- 开始测试按钮 -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-8 text-center">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">高级词汇单选题测试</h2>
+                <p class="text-gray-600 mb-6">测试你的高级英语词汇掌握程度，共10道单选题</p>
+                <button id="start-test-btn" class="btn-primary w-full py-3 text-lg font-medium">
+                    开始测试
+                </button>
+            </div>
+
+
+        </section>
+
+        <!-- 测试答题页面 -->
+        <section id="test-page" class="hidden animate-fade-in">
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <!-- 进度条和计时器 -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="w-2/3">
+                        <div class="flex justify-between text-sm text-gray-600 mb-1">
+                            <span>进度</span>
+                            <span id="progress-text">1/20</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progress-value" class="progress-value" style="width: 5%"></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                        <i class="fa fa-clock-o mr-2"></i>
+                        <span id="timer">00:00</span>
+                    </div>
+                </div>
+                
+                <!-- 题目内容 -->
+                <div id="question-container" class="mb-6">
+                    <!-- 单选题 -->
+                    <div id="multiple-choice-question" class="animate-slide-in">
+                        <h3 class="text-xl font-medium text-gray-800 mb-4">选择下列单词的正确释义</h3>
+                        <div class="text-3xl font-semibold text-primary mb-6" id="question-word">ambiguous</div>
+                        <div class="space-y-3" id="options-container">
+                            <button class="option-btn" data-option="A">A. 明确的，清晰的</button>
+                            <button class="option-btn" data-option="B">B. 模糊的，有歧义的</button>
+                            <button class="option-btn" data-option="C">C. 雄心勃勃的</button>
+                            <button class="option-btn" data-option="D">D. 惊讶的，震惊的</button>
+                        </div>
+                    </div>
+                    
+
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="flex justify-between">
+                    <button id="prev-btn" class="btn-secondary" disabled="">
+                        <i class="fa fa-arrow-left mr-2"></i>上一题
+                    </button>
+                    <button id="next-btn" class="btn-primary">
+                        下一题<i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 结果展示页面 -->
+        <section id="result-page" class="hidden animate-fade-in">
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+                <div class="flex flex-col items-center justify-center text-center mb-8">
+                    <div class="relative w-40 h-40 mb-6">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span id="score-number" class="text-5xl font-bold text-primary">8</span>
+                        </div>
+                        <svg class="w-full h-full" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="8"></circle>
+                            <circle id="score-circle" cx="50" cy="50" r="45" fill="none" stroke="#3b82f6" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="57" transform="rotate(-90 50 50)"></circle>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">词汇量评分</h2>
+                    <p id="score-description" class="text-gray-600 max-w-md">
+                        优秀！你的词汇量已达到高考优秀水平，能够轻松应对高考英语试题。
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-gray-50 rounded-lg p-4 text-center">
+                        <div class="text-2xl font-bold text-primary mb-1" id="correct-count">16</div>
+                        <div class="text-gray-600 text-sm">答对题数</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4 text-center">
+                        <div class="text-2xl font-bold text-primary mb-1" id="accuracy-rate">80%</div>
+                        <div class="text-gray-600 text-sm">正确率</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4 text-center">
+                        <div class="text-2xl font-bold text-primary mb-1" id="test-duration">05:23</div>
+                        <div class="text-gray-600 text-sm">用时</div>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">词汇掌握程度分析</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>基础词汇</span>
+                                <span id="basic-vocab-rate">95%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="basic-vocab-progress" class="progress-value" style="width: 95%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>中级词汇</span>
+                                <span id="intermediate-vocab-rate">80%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="intermediate-vocab-progress" class="progress-value" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>高级词汇</span>
+                                <span id="advanced-vocab-rate">65%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="advanced-vocab-progress" class="progress-value" style="width: 65%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">错题汇总</h3>
+                    <div id="wrong-answers-container" class="space-y-4">
+                        <!-- 错题将在这里动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button id="retry-test-btn" class="btn-primary flex-1">
+                        <i class="fa fa-refresh mr-2"></i>重新测试
+                    </button>
+                    <button id="back-to-home-btn" class="btn-secondary flex-1">
+                        <i class="fa fa-home mr-2"></i>返回首页
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+    </div>
+
+    <script>
+        // 词汇数据库
+        const vocabularyData = {
+            easy: [
+                { word: "apple", definition: "苹果", example: "I eat an apple every day." },
+                { word: "book", definition: "书", example: "I read a book before bed." },
+                { word: "computer", definition: "电脑", example: "I use my computer to study." },
+                { word: "friend", definition: "朋友", example: "My friend helps me with my homework." },
+                { word: "school", definition: "学校", example: "I go to school every morning." },
+                { word: "teacher", definition: "老师", example: "My teacher explains difficult concepts." },
+                { word: "home", definition: "家", example: "I go home after school." },
+                { word: "study", definition: "学习", example: "I study English every day." },
+                { word: "food", definition: "食物", example: "I eat healthy food." },
+                { word: "water", definition: "水", example: "I drink water every day." }
+            ],
+            medium: [
+                { word: "ambiguous", definition: "模糊的，有歧义的", example: "His statement was ambiguous and difficult to understand." },
+                { word: "beneficial", definition: "有益的，有利的", example: "Exercise is beneficial to health." },
+                { word: "consequence", definition: "结果，后果", example: "He must face the consequences of his actions." },
+                { word: "determine", definition: "确定，决定", example: "I need to determine my future plans." },
+                { word: "efficient", definition: "高效的，有能力的", example: "She is an efficient worker." },
+                { word: "generate", definition: "产生，生成", example: "This machine generates electricity." },
+                { word: "impact", definition: "影响，作用", example: "The book had a great impact on me." },
+                { word: "justify", definition: "证明...是正当的", example: "Can you justify your actions?" },
+                { word: "persistent", definition: "坚持不懈的", example: "He is persistent in his studies." },
+                { word: "significant", definition: "重要的，显著的", example: "There has been a significant improvement in his English." }
+            ],
+            hard: [
+                { word: "abandon", definition: "放弃，抛弃", example: "He abandoned his family and moved abroad." },
+                { word: "benevolent", definition: "仁慈的，慈善的", example: "The benevolent organization helps poor children." },
+                { word: "consensus", definition: "共识，一致", example: "They reached a consensus after long discussions." },
+                { word: "diligent", definition: "勤奋的，用功的", example: "She is a diligent student who always completes her assignments." },
+                { word: "eloquent", definition: "雄辩的，有口才的", example: "His eloquent speech moved the audience." },
+                { word: "fastidious", definition: "挑剔的，过分讲究的", example: "He is fastidious about his appearance." },
+                { word: "gratitude", definition: "感激，感谢", example: "I would like to express my gratitude for your help." },
+                { word: "hypocrisy", definition: "虚伪，伪善", example: "I can't stand the hypocrisy of politicians." },
+                { word: "impartial", definition: "公正的，不偏不倚的", example: "A judge should be impartial." },
+                { word: "jubilant", definition: "欢欣鼓舞的，喜洋洋的", example: "The team was jubilant after winning the championship." }
+            ]
+        };
+
+
+
+        // 应用状态
+        const appState = {
+            currentPage: 'welcome',
+            selectedDifficulty: null,
+            selectedTestType: null,
+            currentTest: {
+                questions: [],
+                currentQuestionIndex: 0,
+                answers: [],
+                startTime: null,
+                endTime: null
+            }
+        };
+
+        // DOM 元素
+        const elements = {
+            welcomePage: document.getElementById('welcome-page'),
+            testPage: document.getElementById('test-page'),
+            resultPage: document.getElementById('result-page'),
+            practiceModal: document.getElementById('practice-modal'),
+            
+            // 欢迎页面元素
+            difficultyBtns: document.querySelectorAll('.difficulty-btn'),
+            testTypeBtns: document.querySelectorAll('.test-type-btn'),
+            startTestBtn: document.getElementById('start-test-btn'),
+            
+            // 测试页面元素
+            progressText: document.getElementById('progress-text'),
+            progressValue: document.getElementById('progress-value'),
+            timer: document.getElementById('timer'),
+            multipleChoiceQuestion: document.getElementById('multiple-choice-question'),
+            translationQuestion: document.getElementById('translation-question'),
+            questionWord: document.getElementById('question-word'),
+            optionsContainer: document.getElementById('options-container'),
+            translationSentence: document.getElementById('translation-sentence'),
+            translationInput: document.getElementById('translation-input'),
+            prevBtn: document.getElementById('prev-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            
+            // 结果页面元素
+            scoreNumber: document.getElementById('score-number'),
+            scoreCircle: document.getElementById('score-circle'),
+            scoreDescription: document.getElementById('score-description'),
+            correctCount: document.getElementById('correct-count'),
+            accuracyRate: document.getElementById('accuracy-rate'),
+            testDuration: document.getElementById('test-duration'),
+            basicVocabRate: document.getElementById('basic-vocab-rate'),
+            basicVocabProgress: document.getElementById('basic-vocab-progress'),
+            intermediateVocabRate: document.getElementById('intermediate-vocab-rate'),
+            intermediateVocabProgress: document.getElementById('intermediate-vocab-progress'),
+            advancedVocabRate: document.getElementById('advanced-vocab-rate'),
+            advancedVocabProgress: document.getElementById('advanced-vocab-progress'),
+            wrongAnswersContainer: document.getElementById('wrong-answers-container'),
+            retryTestBtn: document.getElementById('retry-test-btn'),
+            backToHomeBtn: document.getElementById('back-to-home-btn'),
+            
+
+        };
+
+        // 初始化应用
+        function initApp() {
+            // 设置事件监听器
+            setupEventListeners();
+            
+            // 默认选择高级难度和单选题
+            appState.selectedDifficulty = 'hard';
+            appState.selectedTestType = 'multiple-choice';
+            
+            // 启用开始测试按钮
+            elements.startTestBtn.disabled = false;
+            elements.startTestBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 开始测试按钮
+            elements.startTestBtn.addEventListener('click', startTest);
+            
+            // 选项按钮
+            elements.optionsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('option-btn')) {
+                    const options = elements.optionsContainer.querySelectorAll('.option-btn');
+                    options.forEach(opt => opt.classList.remove('option-btn-selected'));
+                    e.target.classList.add('option-btn-selected');
+                    
+                    // 保存答案
+                    const currentIndex = appState.currentTest.currentQuestionIndex;
+                    appState.currentTest.answers[currentIndex] = {
+                        selectedOption: e.target.dataset.option,
+                        isCorrect: checkMultipleChoiceAnswer(e.target.dataset.option)
+                    };
+                }
+            });
+            
+            // 上一题按钮
+            elements.prevBtn.addEventListener('click', goToPrevQuestion);
+            
+            // 下一题按钮
+            elements.nextBtn.addEventListener('click', goToNextQuestion);
+            
+            // 重新测试按钮
+            elements.retryTestBtn.addEventListener('click', retryTest);
+            
+            // 返回首页按钮
+            elements.backToHomeBtn.addEventListener('click', backToHome);
+        }
+
+
+
+        // 开始测试
+        function startTest() {
+            // 生成测试题目
+            generateTestQuestions();
+            
+            // 记录开始时间
+            appState.currentTest.startTime = new Date();
+            
+            // 开始计时器
+            startTimer();
+            
+            // 显示第一题
+            showQuestion(0);
+            
+            // 切换到测试页面
+            switchPage('test');
+        }
+
+        // 生成测试题目
+        function generateTestQuestions() {
+            const difficulty = 'hard'; // 固定使用高级难度
+            const questions = [];
+            const answers = [];
+            
+            // 从词汇数据库中随机选择10个单词
+            const vocabList = [...vocabularyData[difficulty]];
+            shuffleArray(vocabList);
+            const selectedVocab = vocabList.slice(0, 10);
+            
+            // 为每个单词生成单选题
+            selectedVocab.forEach(vocab => {
+                // 生成选项（1个正确答案 + 3个干扰项）
+                const options = [vocab.definition];
+                
+                // 从其他单词中选择3个不同的释义作为干扰项
+                const otherVocabs = vocabularyData[difficulty].filter(v => v.word !== vocab.word);
+                shuffleArray(otherVocabs);
+                
+                for (let i = 0; i < 3; i++) {
+                    options.push(otherVocabs[i].definition);
+                }
+                
+                // 打乱选项顺序
+                shuffleArray(options);
+                
+                // 记录正确选项的位置
+                const correctOptionIndex = options.indexOf(vocab.definition);
+                const correctOption = String.fromCharCode(65 + correctOptionIndex); // A, B, C, D
+                
+                questions.push({
+                    type: 'multiple-choice',
+                    word: vocab.word,
+                    definition: vocab.definition,
+                    example: vocab.example,
+                    options: options,
+                    correctOption: correctOption
+                });
+                
+                answers.push(null);
+            });
+            
+            appState.currentTest.questions = questions;
+            appState.currentTest.answers = answers;
+            appState.currentTest.currentQuestionIndex = 0;
+        }
+
+        // 显示题目
+        function showQuestion(index) {
+            const question = appState.currentTest.questions[index];
+            
+            // 更新进度
+            const totalQuestions = appState.currentTest.questions.length;
+            elements.progressText.textContent = `${index + 1}/${totalQuestions}`;
+            elements.progressValue.style.width = `${(index + 1) / totalQuestions * 100}%`;
+            
+            // 更新按钮状态
+            elements.prevBtn.disabled = index === 0;
+            elements.prevBtn.classList.toggle('opacity-50', index === 0);
+            elements.prevBtn.classList.toggle('cursor-not-allowed', index === 0);
+            
+            if (index === totalQuestions - 1) {
+                elements.nextBtn.textContent = '提交测试';
+                elements.nextBtn.innerHTML = '提交测试 <i class="fa fa-check ml-2"></i>';
+            } else {
+                elements.nextBtn.textContent = '下一题';
+                elements.nextBtn.innerHTML = '下一题 <i class="fa fa-arrow-right ml-2"></i>';
+            }
+            
+            // 显示单选题内容
+            elements.multipleChoiceQuestion.classList.remove('hidden');
+            
+            // 显示单词
+            elements.questionWord.textContent = question.word;
+            
+            // 显示选项
+            elements.optionsContainer.innerHTML = '';
+            const options = ['A', 'B', 'C', 'D'];
+            
+            question.options.forEach((option, i) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'option-btn';
+                optionBtn.dataset.option = options[i];
+                optionBtn.textContent = `${options[i]}. ${option}`;
+                
+                // 如果已经回答过这个问题，显示之前的选择
+                const answer = appState.currentTest.answers[index];
+                if (answer && answer.selectedOption === options[i]) {
+                    optionBtn.classList.add('option-btn-selected');
+                }
+                
+                elements.optionsContainer.appendChild(optionBtn);
+            });
+        }
+
+        // 检查单选题答案
+        function checkMultipleChoiceAnswer(selectedOption) {
+            const currentIndex = appState.currentTest.currentQuestionIndex;
+            const question = appState.currentTest.questions[currentIndex];
+            return selectedOption === question.correctOption;
+        }
+
+
+
+        // 上一题
+        function goToPrevQuestion() {
+            if (appState.currentTest.currentQuestionIndex > 0) {
+                appState.currentTest.currentQuestionIndex--;
+                showQuestion(appState.currentTest.currentQuestionIndex);
+            }
+        }
+
+        // 下一题
+        function goToNextQuestion() {
+            const totalQuestions = appState.currentTest.questions.length;
+            
+            // 如果是最后一题，提交测试
+            if (appState.currentTest.currentQuestionIndex === totalQuestions - 1) {
+                submitTest();
+            } else {
+                // 否则显示下一题
+                appState.currentTest.currentQuestionIndex++;
+                showQuestion(appState.currentTest.currentQuestionIndex);
+            }
+        }
+
+        // 提交测试
+        function submitTest() {
+            // 记录结束时间
+            appState.currentTest.endTime = new Date();
+            
+            // 停止计时器
+            stopTimer();
+            
+            // 计算测试结果
+            calculateTestResults();
+            
+            // 显示结果页面
+            switchPage('result');
+        }
+
+        // 计算测试结果
+        function calculateTestResults() {
+            const answers = appState.currentTest.answers;
+            const questions = appState.currentTest.questions;
+            
+            // 计算正确答题数
+            const correctAnswers = answers.filter(answer => answer && answer.isCorrect).length;
+            
+            // 计算正确率
+            const accuracy = (correctAnswers / questions.length) * 100;
+            
+            // 计算测试用时
+            const durationMs = appState.currentTest.endTime - appState.currentTest.startTime;
+            const durationMinutes = Math.floor(durationMs / 60000);
+            const durationSeconds = Math.floor((durationMs % 60000) / 1000);
+            const durationFormatted = `${durationMinutes.toString().padStart(2, '0')}:${durationSeconds.toString().padStart(2, '0')}`;
+            
+            // 计算词汇量评分（1-10分）
+            let score = Math.round((correctAnswers / questions.length) * 10);
+            score = Math.max(1, Math.min(10, score)); // 确保分数在1-10之间
+            
+            // 根据分数生成描述
+            let scoreDescription;
+            if (score >= 9) {
+                scoreDescription = "优秀！你的词汇量已达到高考优秀水平，能够轻松应对高考英语试题。";
+            } else if (score >= 7) {
+                scoreDescription = "良好！你的词汇量已达到高考良好水平，能够较好地应对高考英语试题。";
+            } else if (score >= 5) {
+                scoreDescription = "中等！你的词汇量基本达到高考要求，但还需要加强练习。";
+            } else {
+                scoreDescription = "需要提高！你的词汇量尚未达到高考要求，建议加强词汇记忆和练习。";
+            }
+            
+            // 模拟不同难度词汇的掌握程度
+            const basicRate = Math.min(100, Math.round(accuracy * 1.1));
+            const intermediateRate = Math.min(100, Math.round(accuracy * 0.9));
+            const advancedRate = Math.min(100, Math.round(accuracy * 0.7));
+            
+            // 更新结果页面
+            elements.scoreNumber.textContent = score;
+            elements.scoreCircle.style.strokeDashoffset = 283 - (283 * score / 10);
+            elements.scoreDescription.textContent = scoreDescription;
+            elements.correctCount.textContent = correctAnswers;
+            elements.accuracyRate.textContent = `${Math.round(accuracy)}%`;
+            elements.testDuration.textContent = durationFormatted;
+            
+            elements.basicVocabRate.textContent = `${basicRate}%`;
+            elements.basicVocabProgress.style.width = `${basicRate}%`;
+            elements.intermediateVocabRate.textContent = `${intermediateRate}%`;
+            elements.intermediateVocabProgress.style.width = `${intermediateRate}%`;
+            elements.advancedVocabRate.textContent = `${advancedRate}%`;
+            elements.advancedVocabProgress.style.width = `${advancedRate}%`;
+            
+            // 生成错题汇总
+            generateWrongAnswersList();
+        }
+
+        // 生成错题汇总
+        function generateWrongAnswersList() {
+            const answers = appState.currentTest.answers;
+            const questions = appState.currentTest.questions;
+            const wrongAnswersContainer = elements.wrongAnswersContainer;
+            
+            wrongAnswersContainer.innerHTML = '';
+            
+            // 找出所有错题
+            const wrongAnswers = [];
+            answers.forEach((answer, index) => {
+                if (answer && !answer.isCorrect) {
+                    wrongAnswers.push({
+                        question: questions[index],
+                        userAnswer: answer,
+                        index: index + 1
+                    });
+                }
+            });
+            
+            if (wrongAnswers.length === 0) {
+                wrongAnswersContainer.innerHTML = '<p class="text-gray-600 text-center py-4">恭喜！你没有错题。</p>';
+                return;
+            }
+            
+            // 为每个错题生成错题卡片
+            wrongAnswers.forEach(item => {
+                const question = item.question;
+                const userAnswer = item.userAnswer;
+                const card = document.createElement('div');
+                card.className = 'bg-gray-50 rounded-lg p-4 mb-4';
+                
+                if (question.type === 'multiple-choice') {
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-lg font-medium text-gray-800">第${item.index}题</h4>
+                            <span class="text-red-500 font-medium">答错</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="font-medium">单词：</span>
+                            <span>${question.word}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="font-medium">你的答案：</span>
+                            <span class="text-red-500">${userAnswer.selectedOption}. ${question.options[userAnswer.selectedOption.charCodeAt(0) - 65]}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="font-medium">正确答案：</span>
+                            <span class="text-green-500">${question.correctOption}. ${question.definition}</span>
+                        </div>
+                        <div>
+                            <span class="font-medium">例句：</span>
+                            <span class="text-gray-600">${question.example}</span>
+                        </div>
+                    `;
+                } else if (question.type === 'translation') {
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-lg font-medium text-gray-800">第${item.index}题</h4>
+                            <span class="text-red-500 font-medium">答错</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="font-medium">中文句子：</span>
+                            <span>${question.chinese}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="font-medium">你的翻译：</span>
+                            <span class="text-red-500">${userAnswer.translation || '(未作答)'}</span>
+                        </div>
+                        <div>
+                            <span class="font-medium">参考翻译：</span>
+                            <span class="text-green-500">${question.english}</span>
+                        </div>
+                    `;
+                }
+                
+                wrongAnswersContainer.appendChild(card);
+            });
+        }
+
+        // 重新测试
+        function retryTest() {
+            // 重置测试状态
+            appState.currentTest = {
+                questions: [],
+                currentQuestionIndex: 0,
+                answers: [],
+                startTime: null,
+                endTime: null
+            };
+            
+            // 开始新测试
+            startTest();
+        }
+
+        // 返回首页
+        function backToHome() {
+            // 重置测试状态
+            appState.currentTest = {
+                questions: [],
+                currentQuestionIndex: 0,
+                answers: [],
+                startTime: null,
+                endTime: null
+            };
+            
+            // 切换到欢迎页面
+            switchPage('welcome');
+        }
+
+
+
+        // 开始计时器
+        function startTimer() {
+            let seconds = 0;
+            
+            const timerInterval = setInterval(() => {
+                seconds++;
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                
+                elements.timer.textContent = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+            }, 1000);
+            
+            // 存储计时器ID，以便后续清除
+            appState.currentTest.timerInterval = timerInterval;
+        }
+
+        // 停止计时器
+        function stopTimer() {
+            if (appState.currentTest.timerInterval) {
+                clearInterval(appState.currentTest.timerInterval);
+            }
+        }
+
+        // 切换页面
+        function switchPage(page) {
+            appState.currentPage = page;
+            
+            // 隐藏所有页面
+            elements.welcomePage.classList.add('hidden');
+            elements.testPage.classList.add('hidden');
+            elements.resultPage.classList.add('hidden');
+            
+            // 显示目标页面
+            switch (page) {
+                case 'welcome':
+                    elements.welcomePage.classList.remove('hidden');
+                    break;
+                case 'test':
+                    elements.testPage.classList.remove('hidden');
+                    break;
+                case 'result':
+                    elements.resultPage.classList.remove('hidden');
+                    break;
+            }
+        }
+
+        // 辅助函数：打乱数组
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+
+</body></html>
